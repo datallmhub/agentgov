@@ -26,6 +26,18 @@ export const PROFILES = {
       frontmatter: (paths) => `applyTo: ${JSON.stringify(paths.length ? paths.join(', ') : '**')}`,
     },
   },
+  windsurf: {
+    description: 'Windsurf / Devin Desktop: .windsurf/rules/*.md',
+    rules: {
+      dir: join('.windsurf', 'rules'),
+      extension: '.md',
+      frontmatter: (paths) => {
+        const scoped = paths.filter((p) => p !== '**/*' && p !== '**');
+        if (!scoped.length) return 'trigger: always_on';
+        return `trigger: glob\nglobs: ${JSON.stringify(scoped.join(', '))}`;
+      },
+    },
+  },
   agents: {
     description: 'AGENTS.md: Codex, Cursor, Junie, Amp, OpenCode and other agents',
     file: {

@@ -6,6 +6,7 @@ import { marker, renderAgentsMd } from './render.mjs';
  * How each agent loads the rules. Supporting a new agent means adding one profile here.
  *
  * - description: shown by `agentgov list` and the interactive prompt.
+ * - requires:    other profiles installed automatically when this one is selected.
  * - rules:       files rendered from `.claude/rules/*.md`, written to `dir` with `extension`.
  *                `frontmatter(paths)` receives the rule's glob list (empty when it applies
  *                everywhere) and returns the YAML lines the agent reads to scope the rule,

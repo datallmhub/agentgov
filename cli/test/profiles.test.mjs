@@ -91,3 +91,21 @@ test('windsurf: one file per glob, always-on guard, stale variants removed', () 
     rmSync(project, { recursive: true, force: true });
   }
 });
+
+test('windsurf: a project rule named like a numbered variant keeps its own file', () => {
+  const project = mkdtempSync(join(tmpdir(), 'agentgov-windsurf-collision-'));
+  try {
+    execFileSync(process.execPath, [CLI, 'init', project, '--stack', STACK, '--tools', 'windsurf'], { stdio: 'pipe' });
+    const rulesDir = join(project, '.claude', 'rules');
+    const outDir = join(project, '.windsurf', 'rules');
+    writeFileSync(join(rulesDir, 'multi.md'), '---\npaths:\n  - "src/**/*.ts"\n  - "test/**/*.ts"\n---\nMulti rule.\n');
+    writeFileSync(join(rulesDir, 'multi-1.md'), '---\npaths:\n  - "docs/**/*.md"\n---\nOwn rule.\n');
+    execFileSync(process.execPath, [CLI, 'update', project], { stdio: 'pipe' });
+    assert.match(readFileSync(join(outDir, 'multi-1.md'), 'utf8'), /globs: "docs\/[^]*Own rule\./);
+    assert.match(readFileSync(join(outDir, 'multi-1_.md'), 'utf8'), /globs: "src\/[^]*Multi rule\./);
+    assert.match(readFileSync(join(outDir, 'multi-2.md'), 'utf8'), /globs: "test\/[^]*Multi rule\./);
+    assert.equal(execFileSync(process.execPath, [CLI, 'update', project], { encoding: 'utf8' }).trim(), 'already up to date');
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});

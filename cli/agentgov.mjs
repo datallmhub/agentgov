@@ -98,7 +98,10 @@ function renderRules(target, { dir, extension, frontmatter, variants }, force, r
     const paths = source ? parsePaths(source) : [];
     const ruleVariants = variants ? variants(paths) : [{ suffix: '', frontmatter: frontmatter(paths) }];
     for (const variant of ruleVariants) {
-      const outName = name.replace(/\.md$/, `${variant.suffix}${extension}`);
+      let stem = name.replace(/\.md$/, variant.suffix);
+      // A project may have its own `testing-1.md`, the name a variant of `testing.md` would take.
+      while (variant.suffix && ruleNames.includes(`${stem}.md`)) stem += '_';
+      const outName = `${stem}${extension}`;
       expected.add(outName);
       const out = join(dir, outName);
       writeRendered(target, out, renderRule(text, `.claude/rules/${name}`, GENERATOR, () => variant.frontmatter), force, report);

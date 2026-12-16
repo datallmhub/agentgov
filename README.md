@@ -52,7 +52,7 @@ files are rendered for Claude Code, GitHub Copilot, and Windsurf / Devin Desktop
 
 ```bash
 npm install -g agentgov              # Node.js 20+
-agentgov init                        # pick your stack and tools: claude, copilot, agents
+agentgov init                        # pick your stack and tools: claude, copilot, agents, gemini
 agentgov update                      # after editing CLAUDE.md or .claude/rules/, or upgrading
 ```
 

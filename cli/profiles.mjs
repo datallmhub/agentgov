@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { renderAgentsMd } from './render.mjs';
+import { marker, renderAgentsMd } from './render.mjs';
 
 /**
  * How each agent loads the rules. Supporting a new agent means adding one profile here.
@@ -55,6 +55,14 @@ export const PROFILES = {
     file: {
       path: 'AGENTS.md',
       render: (claudeMd, generator) => renderAgentsMd(claudeMd, 'CLAUDE.md', generator),
+    },
+  },
+  gemini: {
+    description: 'Gemini CLI: GEMINI.md (imports AGENTS.md)',
+    requires: ['agents'],
+    file: {
+      path: 'GEMINI.md',
+      render: (_claudeMd, generator) => `${marker('AGENTS.md', generator)}\n\n@./AGENTS.md\n`,
     },
   },
 };

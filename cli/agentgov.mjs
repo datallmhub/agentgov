@@ -144,7 +144,10 @@ function parseTools(value) {
   if (unknown.length || !tools.length) {
     throw new CliError(`unknown tool(s) ${unknown.join(', ') || '(none)'}: choose from ${Object.keys(PROFILES).join(', ')}`);
   }
-  return [...new Set(tools)];
+  const unique = [...new Set(tools)];
+  // Add the profiles that each selected tool declares in its `requires`.
+  for (const tool of [...unique]) unique.push(...(PROFILES[tool].requires ?? []));
+  return [...new Set(unique)];
 }
 
 async function ask(question) {

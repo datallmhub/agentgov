@@ -1,11 +1,12 @@
 import { join } from 'node:path';
 
-import { renderAgentsMd } from './render.mjs';
+import { marker, renderAgentsMd } from './render.mjs';
 
 /**
  * How each agent loads the rules. Supporting a new agent means adding one profile here.
  *
  * - description: shown by `agentgov list` and the interactive prompt.
+ * - requires:    other profiles installed automatically when this one is selected.
  * - rules:       one file per `.claude/rules/*.md` file, written to `dir` with `extension`.
  *                `frontmatter(paths)` receives the rule's glob list (empty when it applies
  *                everywhere) and returns the YAML lines the agent reads to scope the rule,
@@ -43,6 +44,14 @@ export const PROFILES = {
     file: {
       path: 'AGENTS.md',
       render: (claudeMd, generator) => renderAgentsMd(claudeMd, 'CLAUDE.md', generator),
+    },
+  },
+  gemini: {
+    description: 'Gemini CLI: GEMINI.md (imports AGENTS.md)',
+    requires: ['agents'],
+    file: {
+      path: 'GEMINI.md',
+      render: (_claudeMd, generator) => `${marker('AGENTS.md', generator)}\n\n@./AGENTS.md\n`,
     },
   },
 };

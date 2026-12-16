@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
@@ -23,6 +23,10 @@ beforeEach(() => {
 
 afterEach(() => {
   rmSync(project, { recursive: true, force: true });
+});
+
+test('the CLI file is executable', { skip: process.platform === 'win32' }, () => {
+  assert.ok(statSync(CLI).mode & 0o100);
 });
 
 test('init installs the sources and renders every selected tool', () => {

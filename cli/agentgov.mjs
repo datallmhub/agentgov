@@ -112,7 +112,7 @@ function renderRules(target, { dir, extension, frontmatter, variants }, force, r
     const path = join(outDir, name);
     if (name.endsWith(extension) && !expected.has(name) && isGenerated(readFileSync(path, 'utf8'))) {
       rmSync(path);
-      report.push(`removed ${relative(target, path)} (its rule file is gone)`);
+      report.push(`removed ${relative(target, path)} (no longer rendered from .claude/rules/)`);
     }
   }
 }

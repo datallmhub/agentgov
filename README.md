@@ -38,8 +38,8 @@ Without structure, a coding agent generates inconsistent code, ignores your conv
 |---|---|---|---|
 | Claude Code | `CLAUDE.md`, `.claude/rules/*.md`, `.claude/commands/` | ✅ `paths` | `claude` |
 | GitHub Copilot: VS Code, CLI, cloud agent | `.github/instructions/*.instructions.md`, `AGENTS.md` | ✅ `applyTo` | `copilot` |
-| Codex, Cursor, Junie, Amp, OpenCode, Devin, Augment, Kilo… | `AGENTS.md` | — | `agents` |
-| Gemini CLI, Gemini Code Assist, Firebase Studio | `GEMINI.md` (imports `AGENTS.md`) | — | `gemini` |
+| Windsurf / Devin Desktop | `.windsurf/rules/*.md`, `AGENTS.md` | ✅ `trigger` + `globs` | `windsurf` |
+| Devin, Codex, Cursor, Junie, Amp, OpenCode, Augment, Kilo… | `AGENTS.md` | — | `agents` |
 
 `AGENTS.md` carries the project context and the non-negotiables of `CLAUDE.md`. Path-scoped rule
 files are rendered for Claude Code, GitHub Copilot, and Windsurf / Devin Desktop.

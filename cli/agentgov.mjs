@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { PROFILES } from './profiles.mjs';
-import { CLAUDE_ONLY_RULES, isGenerated, renderRule } from './render.mjs';
+import { CLAUDE_ONLY_RULES, isGenerated, parsePaths, renderRule, splitFrontmatter } from './render.mjs';
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { version: VERSION } = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
@@ -85,22 +85,29 @@ function writeRendered(target, rel, content, force, report) {
   write(target, rel, content, report);
 }
 
-/** Write one file per rule in the profile's folder, and remove the ones whose rule is gone. */
-function renderRules(target, { dir, extension, frontmatter }, force, report) {
+/** Write each rule's variant files in the profile's folder, and remove generated files no longer expected. */
+function renderRules(target, { dir, extension, frontmatter, variants }, force, report) {
   const rulesDir = join(target, '.claude', 'rules');
   const ruleNames = existsSync(rulesDir)
     ? readdirSync(rulesDir).filter((name) => name.endsWith('.md') && !CLAUDE_ONLY_RULES.includes(name)).sort()
     : [];
+  const expected = new Set();
   for (const name of ruleNames) {
     const text = readFileSync(join(rulesDir, name), 'utf8');
-    const out = join(dir, name.replace(/\.md$/, extension));
-    writeRendered(target, out, renderRule(text, `.claude/rules/${name}`, GENERATOR, frontmatter), force, report);
+    const [source] = splitFrontmatter(text);
+    const paths = source ? parsePaths(source) : [];
+    const ruleVariants = variants ? variants(paths) : [{ suffix: '', frontmatter: frontmatter(paths) }];
+    for (const variant of ruleVariants) {
+      const outName = name.replace(/\.md$/, `${variant.suffix}${extension}`);
+      expected.add(outName);
+      const out = join(dir, outName);
+      writeRendered(target, out, renderRule(text, `.claude/rules/${name}`, GENERATOR, () => variant.frontmatter), force, report);
+    }
   }
   const outDir = join(target, dir);
   for (const name of existsSync(outDir) ? readdirSync(outDir) : []) {
     const path = join(outDir, name);
-    const rule = name.slice(0, -extension.length) + '.md';
-    if (name.endsWith(extension) && !ruleNames.includes(rule) && isGenerated(readFileSync(path, 'utf8'))) {
+    if (name.endsWith(extension) && !expected.has(name) && isGenerated(readFileSync(path, 'utf8'))) {
       rmSync(path);
       report.push(`removed ${relative(target, path)} (its rule file is gone)`);
     }
